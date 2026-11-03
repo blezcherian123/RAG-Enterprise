@@ -223,7 +223,6 @@ function AdminPage() {
       <main className="admin-main">
         <div className="admin-eyebrow"><span className="admin-eyebrow-line" /> ADMIN CONSOLE</div>
         <h1 className="admin-title">Workspace admin</h1>
-        <p className="admin-subtitle">Manage the people who can access your company knowledge workspace. Every member below belongs to your own tenant.</p>
 
         <section className="admin-stats" aria-label="Workspace summary">
           <div className="admin-stat"><span>Total members</span><strong>{members.length}</strong></div>
