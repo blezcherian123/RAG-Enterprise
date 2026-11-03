@@ -1,5 +1,5 @@
 import { Navigate, useParams } from "react-router-dom";
-import ChatInterface from "./components/ChatInterface";
+import ChatInterface from "./ChatInterface";
 
 const assistants = {
   hr: { name: "People & HR", tone: "violet", topics: "people policies, benefits, hiring, and workplace support", prompts: ["How do I get started?", "Where can I find a people policy?", "Who can help with benefits?"] },

@@ -2,8 +2,10 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthLayout from "./components/AuthLayout";
 import LoginPage from "./components/LoginPage";
 import SignupPage from "./components/SignupPage";
-import Dashboard from "./Dashboard";
-import ChatPage from "./ChatPage";
+import AdminLoginPage from "./components/AdminLoginPage";
+import Dashboard from "./components/Dashboard";
+import ChatPage from "./components/ChatPage";
+import AdminPage from "./components/AdminPage";
 import "./App.css";
 
 function RequireAuth({ children }) {
@@ -21,9 +23,11 @@ function App() {
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path="/signup" element={<GuestOnly><SignupPage /></GuestOnly>} />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
         </Route>
         <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/chat/:role" element={<RequireAuth><ChatPage /></RequireAuth>} />
+        <Route path="/admin" element={<RequireAuth><AdminPage /></RequireAuth>} />
         <Route path="/hr" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/employee" element={<RequireAuth><Dashboard /></RequireAuth>} />
         <Route path="/finance-employee" element={<RequireAuth><Dashboard /></RequireAuth>} />

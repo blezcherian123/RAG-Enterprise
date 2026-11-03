@@ -32,7 +32,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 The optional `requirements-rag.txt` contains retrieval and LLM packages for a future server-side RAG service. The current API does not import these packages.
 
-Apply migrations as a deployment step before starting new application instances. The initial migration creates the `default` workspace. Create its first administrator from a trusted shell; the script prompts for credentials and never exposes administrator provisioning over the public API.
+Apply migrations as a deployment step before starting new application instances. The initial migration creates the `default` workspace. The first administrator can be provisioned either from a trusted shell with `python -m scripts.create_admin`, or through the one-time `POST /api/v1/auth/admin/setup` bootstrap used by the dedicated admin login page. While no administrator exists, that route stores the credentials in the `users` table with a `pbkdf2_sha256` hash (never in plaintext) and closes permanently as soon as one administrator exists, so it cannot be used to mint extra privileged accounts later. Further administrators are created by an existing administrator through `POST /api/v1/users/`.
 
 ## Authentication and authorization
 
@@ -40,6 +40,8 @@ Apply migrations as a deployment step before starting new application instances.
 - `POST /api/v1/auth/logout` revokes the current token; authenticated requests reject revoked tokens.
 - User identity, active status, tenant membership, and role are loaded from PostgreSQL on each authenticated request. A client supplied tenant header is never treated as proof of membership.
 - Public signup creates only an `employee` in the pre-provisioned default workspace. It cannot create tenants or assign privileged roles.
+- `POST /api/v1/auth/admin/login` authenticates only active administrators: bad credentials return 401, valid non-admin credentials return 403.
+- `POST /api/v1/auth/admin/setup` provisions the first administrator (one-time bootstrap) and `GET /api/v1/auth/admin/setup/status` reports whether that bootstrap is still open.
 - Administrators manage users within their own tenant. HR and administrators can list users. Tenant detail reads are scoped to the authenticated user's own tenant.
 - Roles are `admin`, `hr`, `employee`, `finance`, and `c_level`; a database check constraint limits stored values.
 - The dashboard currently exposes all four assistant profiles for exploration. Role-based assistant authorization is intentionally deferred; enforce it on the server when a chat API is added.

@@ -44,3 +44,8 @@ def authenticate_user(db: Session, tenant_id: str, email: str, password: str) ->
     if not user or not verify_password(password, user.hashed_password):
         return None
     return user
+
+
+def admin_exists(db: Session) -> bool:
+    """True once any workspace administrator has been provisioned."""
+    return db.query(User.id).filter(User.role == "admin").limit(1).first() is not None

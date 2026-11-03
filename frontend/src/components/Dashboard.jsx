@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Dashboard.css";
-import { apiUrl } from "./api";
+import { apiUrl } from "../api";
 
 const roleOptions = [
   { id: "hr", name: "People & HR", description: "Policies, hiring, benefits and people operations", icon: "✳", tone: "violet" },
@@ -78,6 +78,29 @@ function Dashboard() {
     navigate("/login", { replace: true });
   };
 
+  const openAdmin = (event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    setProfileOpen(false);
+    if (user?.role === "admin") {
+      navigate("/admin");
+      return;
+    }
+    // The admin console only opens for administrators: end this session so the
+    // current user can sign in with an admin account.
+    const token = localStorage.getItem("token");
+    if (token) {
+      void fetch(apiUrl("/api/v1/auth/logout"), {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        keepalive: true,
+      }).catch(() => {});
+    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    navigate("/admin/login?next=/admin");
+  };
+
   if (!user) return <div className="dashboard-loading" role={loadError ? "alert" : "status"}><p>{loadError || "Loading your secure workspace…"}</p>{loadError && <><button onClick={() => window.location.reload()}>Try again</button><button onClick={signOut}>Sign out</button></>}</div>;
 
   const email = user.email || "your workspace";
@@ -95,6 +118,7 @@ function Dashboard() {
             {profileOpen && <div className="profile-menu" role="menu">
               <div className="profile-menu-heading"><span className="profile-avatar-large">{displayName.charAt(0).toUpperCase()}</span><span><strong>{displayName}</strong><small>{email}</small></span></div>
               <div className="profile-menu-meta"><span>Workspace role</span><strong>{displayRole}</strong></div>
+              <button type="button" className={`profile-menu-link ${user.role === "admin" ? "is-current" : ""}`} role="menuitem" onClick={openAdmin}><span className="profile-menu-link-icon">⚙</span><span>Admin</span><span className="profile-menu-link-arrow">→</span></button>
               <button type="button" className="signout-button" role="menuitem" onClick={signOut}><span>↪</span> Sign out</button>
             </div>}
           </div>

@@ -25,3 +25,16 @@ class SignupRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     full_name: str | None = None
     tenant_name: str | None = Field(default=None, min_length=3, max_length=128)
+
+
+class AdminSetupRequest(BaseModel):
+    """Payload for the one-time first administrator bootstrap."""
+
+    email: EmailStr = Field(..., max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+    full_name: str | None = Field(default=None, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
