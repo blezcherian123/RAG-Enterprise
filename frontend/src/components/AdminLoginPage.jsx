@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiUrl } from "../api";
 
@@ -11,14 +11,26 @@ function readErrorMessage(payload, fallback) {
   return fallback;
 }
 
+function ShieldIcon({ size = 22 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z" />
+      <rect x="9.2" y="11.4" width="5.6" height="4.6" rx="1.1" />
+      <path d="M10.4 11.4V10.3a1.6 1.6 0 013.2 0v1.1" />
+    </svg>
+  );
+}
+
 function AdminLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const nextPath = searchParams.get("next");
   const safeNext = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/admin";
 
-  const [mode, setMode] = useState("checking"); // checking | setup | login
-  const [setupAvailable, setSetupAvailable] = useState(false);
+  // checking | setup | login | closed | offline
+  const [mode, setMode] = useState("checking");
+  // unknown | available | closed — whether the one-time bootstrap is still open
+  const [setupState, setSetupState] = useState("unknown");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,33 +43,33 @@ function AdminLoginPage() {
     localStorage.removeItem("user");
   };
 
+  const loadSetup = useCallback(async () => {
+    try {
+      const response = await fetch(apiUrl("/api/v1/auth/admin/setup/status"));
+      if (!response.ok) throw new Error("We couldn’t reach the admin service.");
+      const data = await response.json();
+      const available = Boolean(data.available);
+      setSetupState(available ? "available" : "closed");
+      // Only decide the opening tab while we are still on the loading screen.
+      setMode((current) => (current === "checking" ? (available ? "setup" : "login") : current));
+      return available;
+    } catch (err) {
+      setSetupState("unknown");
+      setMode((current) => (current === "checking" ? "login" : current));
+      setError(err.message || "We couldn’t reach the admin service. Make sure the backend is running, then try again.");
+      return null;
+    }
+  }, []);
+
   useEffect(() => {
-    let active = true;
-
-    const loadMode = async () => {
-      try {
-        const response = await fetch(apiUrl("/api/v1/auth/admin/setup/status"));
-        if (!response.ok) throw new Error("We couldn’t reach the admin service.");
-        const data = await response.json();
-        if (!active) return;
-        const available = Boolean(data.available);
-        setSetupAvailable(available);
-        setMode(available ? "setup" : "login");
-      } catch (err) {
-        if (!active) return;
-        setMode("login");
-        setError(err.message || "We couldn’t reach the admin service.");
-      }
-    };
-
     const token = localStorage.getItem("token");
     if (!token) {
-      void loadMode();
-      return () => { active = false; };
+      // Defer the status lookup so its setState runs outside the effect body.
+      queueMicrotask(() => { void loadSetup(); });
+      return;
     }
 
     fetch(apiUrl("/api/v1/users/me"), { headers: { Authorization: `Bearer ${token}` } }).then(async (profileResponse) => {
-      if (!active) return;
       if (profileResponse.ok) {
         const profile = await profileResponse.json();
         if (profile.role === "admin") {
@@ -66,15 +78,23 @@ function AdminLoginPage() {
         }
       }
       clearSession();
-      await loadMode();
+      await loadSetup();
     }).catch(() => {
-      if (!active) return;
       clearSession();
-      void loadMode();
+      void loadSetup();
     });
+  }, [navigate, safeNext, loadSetup]);
 
-    return () => { active = false; };
-  }, [navigate, safeNext]);
+  const switchMode = (nextMode) => {
+    setMode(nextMode);
+    setError("");
+  };
+
+  const openCreateTab = () => {
+    if (setupState === "available") switchMode("setup");
+    else if (setupState === "closed") switchMode("closed");
+    else switchMode("offline");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -128,110 +148,139 @@ function AdminLoginPage() {
     }
   };
 
-  if (mode === "checking") {
-    return (
-      <>
-        <h1>Admin console</h1>
-        <p className="auth-subtitle" role="status">Checking workspace administrator setup…</p>
-      </>
-    );
-  }
-
   const isSetup = mode === "setup";
+  const isClosed = mode === "closed";
+  const isOffline = mode === "offline";
+  const isChecking = mode === "checking";
+  const signInActive = mode === "login";
+  const createActive = isSetup || isClosed || isOffline;
+  const hasForm = !isClosed && !isOffline && !isChecking;
+
+  const title = isChecking
+    ? "Admin console"
+    : isSetup
+      ? "Create admin account"
+      : (isClosed || isOffline)
+        ? "Create admin"
+        : "Admin sign in";
 
   return (
     <>
       <span className="auth-badge">Admin console</span>
-      <h1>{isSetup ? "Create admin account" : "Admin sign in"}</h1>
-      <p className="auth-subtitle">
-        {isSetup
-          ? "First-run setup — this account becomes the workspace administrator."
-          : "Administrator credentials are checked against the workspace database."}
-      </p>
 
-      {error && <div className="error-message" role="alert">{error}</div>}
-
-      <form onSubmit={handleSubmit} className="auth-form" noValidate>
-        {isSetup && (
-          <div className="form-group">
-            <label htmlFor="admin-full-name">Full name (optional)</label>
-            <input
-              id="admin-full-name"
-              type="text"
-              placeholder="Ada Lovelace"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-            />
-          </div>
-        )}
-
-        <div className="form-group">
-          <label htmlFor="admin-email">Admin email</label>
-          <input
-            id="admin-email"
-            type="email"
-            placeholder="admin@yourcompany.com"
-            autoComplete="email"
-            inputMode="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+      <div className="admin-auth-intro">
+        <span className="admin-auth-emblem"><ShieldIcon /></span>
+        <div className="admin-auth-intro-copy">
+          <h1>{title}</h1>
         </div>
+      </div>
 
-        <div className="form-group">
-          <label htmlFor="admin-password">Password</label>
-          <input
-            id="admin-password"
-            type="password"
-            placeholder={isSetup ? `Minimum ${ADMIN_PASSWORD_MIN} characters` : "Enter your password"}
-            autoComplete={isSetup ? "new-password" : "current-password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+      {!isChecking && (
+        <div className="admin-auth-tabs" role="tablist" aria-label="Administrator access">
+          <button type="button" role="tab" aria-selected={signInActive} className={signInActive ? "is-active" : ""} onClick={() => switchMode("login")}>
+            <span className="tab-glyph" aria-hidden="true">→</span> Sign in
+          </button>
+          <button type="button" role="tab" aria-selected={createActive} className={createActive ? "is-active" : ""} onClick={openCreateTab}>
+            <span className="tab-glyph" aria-hidden="true">+</span> Create admin
+          </button>
         </div>
+      )}
 
-        {isSetup && (
+      {isChecking && <div className="admin-auth-progress" role="status" aria-label="Loading"><i /><i /><i /></div>}
+
+      {isClosed && (
+        <div className="auth-notice" role="status">
+          First-run setup is already finished, so this page only signs administrators in. Sign in with an administrator account, then choose <strong>New administrator</strong> in the admin console to save another admin to the database.
+        </div>
+      )}
+
+      {isOffline && (
+        <div className="auth-notice" role="alert">
+          We couldn’t reach the admin service, so we can’t tell whether first-run setup is still open. Start the backend, then check again.
+        </div>
+      )}
+
+      {hasForm && error && <div className="error-message" role="alert">{error}</div>}
+
+      {isClosed && (
+        <div className="admin-auth-actions">
+          <button type="button" className="auth-button" onClick={() => switchMode("login")}>Go to sign in</button>
+        </div>
+      )}
+
+      {isOffline && (
+        <div className="admin-auth-actions">
+          <button type="button" className="auth-button" onClick={() => { setError(""); void loadSetup(); }}>Check again</button>
+          <button type="button" className="auth-button secondary" onClick={() => switchMode("login")}>Go to sign in</button>
+        </div>
+      )}
+
+      {hasForm && (
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          {isSetup && (
+            <div className="form-group">
+              <label htmlFor="admin-full-name">Full name (optional)</label>
+              <input
+                id="admin-full-name"
+                type="text"
+                placeholder="Ada Lovelace"
+                autoComplete="name"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+          )}
+
           <div className="form-group">
-            <label htmlFor="admin-password-confirm">Confirm password</label>
+            <label htmlFor="admin-email">Admin email</label>
             <input
-              id="admin-password-confirm"
-              type="password"
-              placeholder="Repeat the password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              id="admin-email"
+              type="email"
+              placeholder="admin@yourcompany.com"
+              autoComplete="email"
+              inputMode="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
-        )}
 
-        <button type="submit" className="auth-button" disabled={loading}>
-          {loading
-            ? (isSetup ? "Creating administrator…" : "Signing in…")
-            : (isSetup ? "Create admin account" : "Sign in as admin")}
-        </button>
-      </form>
+          <div className="form-group">
+            <label htmlFor="admin-password">Password</label>
+            <input
+              id="admin-password"
+              type="password"
+              placeholder={isSetup ? `Minimum ${ADMIN_PASSWORD_MIN} characters` : "Enter your password"}
+              autoComplete={isSetup ? "new-password" : "current-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
 
-      <div className="auth-footer">
-        <p>
-          {isSetup ? (
-            <>Already created an administrator?{" "}
-              <button type="button" className="auth-link-button" onClick={() => { setMode("login"); setError(""); }}>Sign in</button>
-            </>
-          ) : setupAvailable ? (
-            <>No administrator yet?{" "}
-              <button type="button" className="auth-link-button" onClick={() => { setMode("setup"); setError(""); }}>Create the first one</button>
-            </>
-          ) : (
-            <>Need a regular account?{" "}
-              <Link to="/signup" className="auth-link">Sign up</Link>
-            </>
+          {isSetup && (
+            <div className="form-group">
+              <label htmlFor="admin-password-confirm">Confirm password</label>
+              <input
+                id="admin-password-confirm"
+                type="password"
+                placeholder="Repeat the password"
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+            </div>
           )}
-        </p>
-      </div>
+
+          <button type="submit" className="auth-button admin-submit" disabled={loading}>
+            {loading
+              ? (isSetup ? "Creating administrator…" : "Signing in…")
+              : (isSetup ? "Create admin account" : "Sign in as admin")}
+            {!loading && <span aria-hidden="true">→</span>}
+          </button>
+        </form>
+      )}
 
       <div className="auth-footer">
         <p><Link to="/login" className="auth-link">Back to regular sign-in</Link></p>

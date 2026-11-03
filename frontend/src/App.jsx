@@ -6,6 +6,7 @@ import AdminLoginPage from "./components/AdminLoginPage";
 import Dashboard from "./components/Dashboard";
 import ChatPage from "./components/ChatPage";
 import AdminPage from "./components/AdminPage";
+import ErrorBoundary from "./components/ErrorBoundary";
 import "./App.css";
 
 function RequireAuth({ children }) {
@@ -18,8 +19,9 @@ function GuestOnly({ children }) {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Routes>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<GuestOnly><LoginPage /></GuestOnly>} />
           <Route path="/signup" element={<GuestOnly><SignupPage /></GuestOnly>} />
@@ -35,7 +37,8 @@ function App() {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

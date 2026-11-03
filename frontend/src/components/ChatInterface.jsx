@@ -21,7 +21,11 @@ export default function ChatInterface({ assistant }) {
     inputRef.current?.focus();
     return () => window.clearTimeout(timerRef.current);
   }, []);
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages, typing]);
+  // Block body is required: scrollIntoView() returns a Promise in modern Chrome,
+  // and a concise arrow would hand that Promise to React as the effect cleanup.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, typing]);
 
   const send = (value) => {
     const text = value.trim();

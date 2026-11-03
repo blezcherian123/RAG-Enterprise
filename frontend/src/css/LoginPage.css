@@ -6,6 +6,14 @@
 .error-message{margin-bottom:17px;padding:11px 13px;border:1px solid rgba(243,125,137,.24);border-left:3px solid #e98090;border-radius:8px;background:rgba(143,49,67,.13);color:#ffc3ca;font-size:12px;line-height:1.5}
 .auth-badge{display:inline-flex;align-items:center;gap:7px;margin-bottom:13px;padding:6px 11px;border:1px solid rgba(142,184,255,.32);border-radius:30px;background:rgba(92,144,237,.14);color:#cfe0ff;font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}.auth-badge:before{content:"";width:6px;height:6px;border-radius:50%;background:#8eb8ff;box-shadow:0 0 10px #8eb8ff}
 .auth-link-button{padding:0;border:0;background:none;color:#b3c8ff;font:inherit;font-weight:650;cursor:pointer}.auth-link-button:hover{color:#e0e9ff;text-decoration:underline}
+.admin-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:20px;padding:4px;border:1px solid rgba(197,215,249,.14);border-radius:11px;background:rgba(8,14,24,.5)}
+.admin-auth-tabs button{padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#8fa0b8;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:background .18s,color .18s}
+.admin-auth-tabs button:hover{color:#d6e2ff}
+.admin-auth-tabs button.is-active{background:linear-gradient(145deg,rgba(92,124,183,.55),rgba(43,66,110,.6));color:#f2f6ff;box-shadow:inset 0 1px rgba(255,255,255,.1)}
+.auth-notice{margin:0 0 17px;padding:12px 13px;border:1px solid rgba(142,184,255,.26);border-left:3px solid #8eb8ff;border-radius:8px;background:rgba(58,94,163,.15);color:#cfe0ff;font-size:12px;line-height:1.65;text-align:left}
+.auth-notice strong{color:#eaf1ff}
+.admin-auth-actions{display:flex;gap:10px;flex-wrap:wrap}
+.auth-button.secondary{background:transparent;border-color:rgba(189,207,241,.26);color:#dbe6ff;box-shadow:none}
 .auth-form{display:flex;flex-direction:column;gap:17px}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px}.form-row>*{min-width:0}.form-group{display:flex;flex-direction:column;min-width:0}.form-group label{margin-bottom:7px;color:#b9c6da;font-size:10px;font-weight:650;letter-spacing:.8px;text-transform:uppercase}.form-group input{width:100%;min-width:0;min-height:45px;padding:11px 13px;border:1px solid rgba(189,207,241,.15);border-radius:8px;outline:none;background:rgba(8,14,24,.58);color:#edf3ff;font:inherit;font-size:13px;transition:border-color .2s,box-shadow .2s,background .2s}.form-group input::placeholder{color:#68778f}.form-group input:hover{border-color:rgba(173,196,241,.27)}.form-group input:focus{border-color:#819fe4;background:rgba(11,19,32,.9);box-shadow:0 0 0 3px rgba(118,151,225,.12)}.form-group input:-webkit-autofill{-webkit-text-fill-color:#edf3ff;box-shadow:0 0 0 1000px #111a29 inset}
 .auth-button{min-height:47px;margin-top:5px;padding:12px 18px;border:1px solid rgba(190,210,255,.34);border-radius:9px;background:linear-gradient(110deg,#819fe4,#9bb5f2);box-shadow:0 8px 25px rgba(87,120,197,.2);color:#0c1526;font-size:12px;font-weight:750;letter-spacing:.55px;text-transform:uppercase;cursor:pointer;transition:transform .2s,box-shadow .2s,filter .2s}.auth-button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 30px rgba(87,120,197,.33)}.auth-button:active:not(:disabled){transform:translateY(0) scale(.99)}.auth-button:disabled{opacity:.56;cursor:wait}.auth-footer{margin-top:25px;text-align:center}.auth-footer p{margin:0;color:#8998ae;font-size:12px}.auth-link{color:#b3c8ff;font-weight:650;text-decoration:none}.auth-link:hover{color:#e0e9ff;text-decoration:underline}
 .auth-container.signup-mode .auth-branding{animation:auth-brand-enter .5s both}.auth-container.signup-mode .auth-card{animation:auth-card-enter .45s both}.auth-container.login-mode .auth-card{animation:auth-card-enter .45s both}
@@ -36,3 +44,125 @@
 .auth-container.signup-mode .auth-branding{background:linear-gradient(145deg,rgba(73,70,130,.33),rgba(32,31,67,.43))!important}
 .auth-container.signup-mode .auth-form-container{background:radial-gradient(ellipse at 16% 22%,rgba(137,112,195,.14),transparent 42%),linear-gradient(145deg,rgba(17,19,36,.38),rgba(35,31,57,.3))!important}
 @supports not ((backdrop-filter:blur(2px))){.auth-card{background:rgba(22,34,54,.97)}}
+
+/* ---------------------------------------------------------------------------
+   Admin mode — emerald/teal identity for /admin/login
+   --------------------------------------------------------------------------- */
+.auth-container.admin-mode{--auth-accent:#5fe3b8}
+.auth-container.admin-mode .auth-branding{animation:auth-brand-from-left .46s both}
+.auth-container.admin-mode .auth-form-container{animation:auth-form-from-right .46s both}
+.auth-container.admin-mode .auth-branding{background:linear-gradient(145deg,rgba(23,64,58,.5),rgba(14,32,38,.6))!important;border-right-color:rgba(95,227,184,.2)}
+.auth-container.admin-mode .auth-form-container{background:radial-gradient(ellipse at 78% 20%,rgba(74,196,164,.12),transparent 42%),linear-gradient(145deg,rgba(9,24,26,.4),rgba(13,29,34,.3))!important}
+.auth-container.admin-mode .auth-card:before{background:linear-gradient(135deg,rgba(255,255,255,.06),transparent 35%),radial-gradient(ellipse at 50% 0,rgba(95,227,184,.13),transparent 62%)}
+.auth-container.admin-mode .auth-badge{border-color:rgba(95,227,184,.34);background:rgba(46,158,127,.15);color:#c8f6e6}
+.auth-container.admin-mode .auth-badge:before{background:#5fe3b8;box-shadow:0 0 10px #5fe3b8}
+.auth-container.admin-mode .auth-branding:after{color:#7fe8c8;text-shadow:0 0 28px rgba(95,227,184,.65)}
+
+/* Shield chip under the admin tagline. */
+.brand-chip{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:8px 14px;border:1px solid rgba(95,227,184,.3);border-radius:30px;background:rgba(38,110,94,.16);color:#a9f0da;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:auth-brand-enter .7s .18s both}
+.brand-chip svg{color:#5fe3b8}
+
+/* Intro row: emblem + heading. */
+.admin-auth-intro{display:flex;align-items:center;gap:15px;margin-bottom:18px;animation:auth-card-enter .45s both}
+.admin-auth-emblem{flex:0 0 auto;display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(95,227,184,.36);border-radius:14px;background:linear-gradient(150deg,rgba(52,154,127,.28),rgba(19,54,52,.4));color:#5fe3b8;box-shadow:0 8px 24px rgba(24,84,70,.3),inset 0 1px rgba(255,255,255,.1)}
+.admin-auth-intro-copy{min-width:0}
+.admin-auth-intro h1{margin:0}
+
+/* Segmented tabs with glyph markers. */
+.admin-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:20px;padding:4px;border:1px solid rgba(197,215,249,.14);border-radius:12px;background:rgba(6,14,16,.55);animation:auth-card-enter .45s .05s both}
+.admin-auth-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 10px;border:0;border-radius:9px;background:transparent;color:#8fa0b8;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.admin-auth-tabs button:hover{color:#d6e2ff;background:rgba(140,170,220,.07)}
+.admin-auth-tabs button.is-active{background:linear-gradient(145deg,rgba(64,168,139,.45),rgba(28,92,80,.55));color:#eafff8;box-shadow:inset 0 1px rgba(255,255,255,.12);text-shadow:0 1px 10px rgba(95,227,184,.3)}
+.tab-glyph{display:inline-grid;place-items:center;width:17px;height:17px;border:1px solid currentColor;border-radius:6px;font-size:10px;font-weight:700;opacity:.75}
+
+/* Three-dot progress while checking setup status. */
+.admin-auth-progress{display:flex;gap:7px;margin:4px 0 16px}
+.admin-auth-progress i{width:8px;height:8px;border-radius:50%;background:#5fe3b8;animation:admin-dot 1.05s ease-in-out infinite}
+.admin-auth-progress i:nth-child(2){animation-delay:.15s}
+.admin-auth-progress i:nth-child(3){animation-delay:.3s}
+@keyframes admin-dot{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
+
+/* All primary buttons in admin mode share the emerald identity. */
+.auth-container.admin-mode .auth-button{background:linear-gradient(110deg,#4fd8ad,#7defc9);border-color:rgba(150,244,214,.5);box-shadow:0 8px 25px rgba(52,164,133,.24);color:#07231d}
+.auth-container.admin-mode .auth-button:hover:not(:disabled){box-shadow:0 12px 30px rgba(52,164,133,.36);transform:translateY(-2px);filter:brightness(1.06)}
+
+/* Primary submit — emerald gradient with arrow. */
+.auth-button.admin-submit{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(110deg,#4fd8ad,#7defc9);border-color:rgba(150,244,214,.5);box-shadow:0 8px 25px rgba(52,164,133,.24);color:#07231d}
+.auth-button.admin-submit:hover:not(:disabled){box-shadow:0 12px 30px rgba(52,164,133,.36);transform:translateY(-2px)}
+.auth-button.admin-submit span{font-size:15px;transition:transform .2s}
+.auth-button.admin-submit:hover:not(:disabled) span{transform:translateX(3px)}
+.auth-container.admin-mode .auth-button.secondary{border-color:rgba(150,220,200,.3);color:#c9f5e7}
+.auth-container.admin-mode .auth-link{color:#8cead0}
+.auth-container.admin-mode .auth-link:hover{color:#d6fff3}
+.auth-container.admin-mode .auth-link-button{color:#8cead0}
+.auth-container.admin-mode .auth-link-button:hover{color:#d6fff3}
+.auth-container.admin-mode .auth-notice{border-color:rgba(95,227,184,.3);border-left-color:#5fe3b8;background:rgba(38,110,94,.15);color:#c8f6e6}
+.auth-container.admin-mode .auth-notice strong{color:#eafff8}
+.auth-container.admin-mode .form-group input:focus{border-color:#5ce0b6;box-shadow:0 0 0 3px rgba(95,227,184,.14)}
+.auth-container.admin-mode .error-message{border-color:rgba(243,125,137,.26);border-left-color:#e98090}
+.auth-container.admin-mode .admin-auth-actions .auth-button{margin-top:0}
+.auth-container.admin-mode .admin-auth-tabs button.is-active{outline:none}
+
+/* Admin-mode responsive rules. */
+@media(max-width:650px){
+  .auth-container.admin-mode .auth-branding{padding:36px 22px 26px}
+  .brand-chip{margin-top:18px;font-size:9px;padding:7px 12px}
+  .admin-auth-intro{gap:12px;margin-bottom:14px}
+  .admin-auth-emblem{width:42px;height:42px;border-radius:12px}
+  .admin-auth-tabs{margin-bottom:16px}
+  .admin-auth-tabs button{padding:10px 8px;font-size:10px;gap:5px}
+  .admin-auth-actions{flex-direction:column}
+  .admin-auth-actions .auth-button{width:100%;margin-top:0}
+}
+@media(max-width:420px){
+  .auth-container.admin-mode .auth-branding{padding:30px 18px 22px}
+  .admin-auth-intro{flex-direction:column;gap:10px;align-items:flex-start}
+  .admin-auth-emblem{width:40px;height:40px}
+  .admin-auth-tabs button{letter-spacing:.3px;padding:10px 6px}
+  .tab-glyph{width:15px;height:15px;font-size:9px}
+  .admin-auth-actions{gap:8px}
+}
+
+/* Fit the admin card to the screen — tighten vertical rhythm as height shrinks
+   so the whole form is visible without scrolling the page. */
+.auth-container.admin-mode .auth-form-container{padding-top:32px;padding-bottom:32px}
+.auth-container.admin-mode .auth-card{padding-top:34px;padding-bottom:34px}
+.auth-container.admin-mode .auth-badge{margin-bottom:10px}
+.auth-container.admin-mode .auth-form{gap:14px}
+.auth-container.admin-mode .auth-footer{margin-top:18px}
+.auth-container.admin-mode .form-group label{margin-bottom:5px}
+
+@media(min-width:651px) and (max-height:900px){
+  .auth-container.admin-mode .auth-form-container{padding-top:24px;padding-bottom:24px}
+  .auth-container.admin-mode .auth-card{padding-top:28px;padding-bottom:28px}
+  .auth-container.admin-mode .admin-auth-intro{margin-bottom:14px}
+  .auth-container.admin-mode .admin-auth-tabs{margin-bottom:14px}
+  .auth-container.admin-mode .auth-form{gap:12px}
+  .auth-container.admin-mode .auth-footer{margin-top:15px}
+}
+@media(min-width:651px) and (max-height:780px){
+  .auth-container.admin-mode .auth-form-container{padding-top:16px;padding-bottom:16px}
+  .auth-container.admin-mode .auth-card{padding-top:22px;padding-bottom:22px}
+  .auth-container.admin-mode .auth-badge{margin-bottom:8px;padding:5px 10px}
+  .auth-container.admin-mode .admin-auth-intro{margin-bottom:11px}
+  .auth-container.admin-mode .admin-auth-emblem{width:40px;height:40px}
+  .auth-container.admin-mode .admin-auth-tabs{margin-bottom:11px}
+  .auth-container.admin-mode .admin-auth-tabs button{padding:8px 10px}
+  .auth-container.admin-mode .auth-form{gap:10px}
+  .auth-container.admin-mode .form-group input{min-height:41px}
+  .auth-container.admin-mode .auth-button{min-height:43px}
+  .auth-container.admin-mode .auth-footer{margin-top:12px}
+}
+@media(min-width:651px) and (max-height:680px){
+  .auth-container.admin-mode .auth-form-container{padding-top:12px;padding-bottom:12px}
+  .auth-container.admin-mode .auth-card{padding-top:18px;padding-bottom:18px}
+  .auth-container.admin-mode .admin-auth-intro{margin-bottom:9px}
+  .auth-container.admin-mode .admin-auth-emblem{width:36px;height:36px}
+  .auth-container.admin-mode .admin-auth-intro h1{font-size:22px}
+  .auth-container.admin-mode .admin-auth-tabs{margin-bottom:9px}
+  .auth-container.admin-mode .admin-auth-tabs button{padding:7px 10px;font-size:10px}
+  .auth-container.admin-mode .auth-form{gap:8px}
+  .auth-container.admin-mode .form-group input{min-height:37px}
+  .auth-container.admin-mode .auth-button{min-height:40px;margin-top:2px}
+  .auth-container.admin-mode .auth-footer{margin-top:10px}
+}

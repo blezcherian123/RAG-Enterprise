@@ -34,7 +34,9 @@ function ChatBot({ role, tone, onClose }) {
     };
   }, [onClose]);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [messages, isTyping]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping]);
 
   const submitMessage = (rawText) => {
     const text = rawText.trim();
