@@ -21,11 +21,6 @@ export default function ChatInterface({ assistant }) {
     inputRef.current?.focus();
     return () => window.clearTimeout(timerRef.current);
   }, []);
-  // Block body is required: scrollIntoView() returns a Promise in modern Chrome,
-  // and a concise arrow would hand that Promise to React as the effect cleanup.
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, typing]);
 
   const send = (value) => {
     const text = value.trim();
@@ -43,13 +38,9 @@ export default function ChatInterface({ assistant }) {
   return (
     <main className={`chat-page tone-${assistant.tone}`}>
       <div className="chat-ambient ambient-one" /><div className="chat-ambient ambient-two" />
-      <header className="chat-topbar">
-        <button className="back-dashboard" onClick={() => navigate("/dashboard")}><span aria-hidden="true">←</span> Assistants</button>
-        <a className="chat-page-brand" href="/dashboard"><span className="brand-glyph">h</span> Homeegram</a>
-        <span className="chat-secure"><i /> Secure workspace</span>
-      </header>
       <section className="conversation-panel" aria-label={`${assistant.name} chat`}>
         <header className="conversation-header">
+          <button className="back-dashboard" onClick={() => navigate("/dashboard")}><span aria-hidden="true">←</span> Assistants</button>
           <div className="assistant-mark" aria-hidden="true">✦</div>
           <div className="assistant-title"><strong>{assistant.name} assistant</strong><span><i /> Ready to chat <em>·</em> Demo</span></div>
           <span className="conversation-badge">ASSISTANT</span>
@@ -60,12 +51,12 @@ export default function ChatInterface({ assistant }) {
             <p className="chat-kicker">YOUR {assistant.name.toUpperCase()} ASSISTANT</p>
             <h1>A little help,<br />right when you need it.</h1>
             <p className="empty-description">Ask about {assistant.topics}. Start with a suggestion or type your own question.</p>
-            <div className="chat-suggestions">{assistant.prompts.map((prompt, index) => <button key={prompt} style={{ "--item-index": index }} onClick={() => send(prompt)}>{prompt}<span>↗</span></button>)}</div>
           </div> : <div className="chat-message-list">{messages.map((message, index) => <article key={`${index}-${message.text}`} className={`chat-message ${message.sender}`}>
             {message.sender === "assistant" && <span className="message-mark">✦</span>}
             <p>{message.text}</p>
           </article>)}{typing && <div className="chat-message assistant"><span className="message-mark">✦</span><div className="chat-typing" aria-label="Assistant is responding"><i /><i /><i /></div></div>}<div ref={endRef} /></div>}
         </div>
+        {messages.length === 0 && <div className="chat-suggestions">{assistant.prompts.map((prompt, index) => <button key={prompt} style={{ "--item-index": index }} onClick={() => send(prompt)}>{prompt}<span>↗</span></button>)}</div>}
         <form className="chat-input-wrap" onSubmit={(event) => { event.preventDefault(); send(input); }}>
           <label className="visually-hidden" htmlFor="message-input">Message the {assistant.name} assistant</label>
           <textarea id="message-input" ref={inputRef} rows="1" value={input} onChange={(event) => setInput(event.target.value)} disabled={typing} placeholder={`Message the ${assistant.name} assistant…`} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); send(input); } }} />
